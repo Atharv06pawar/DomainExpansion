@@ -150,7 +150,10 @@ function Inventory() {
     const next = Number(edits[id]);
     if (!Number.isFinite(next) || next < 0) return;
     const { error } = await supabase.from("product_variants").update({ stock: next }).eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     await supabase.from("inventory_ledger").insert({
       variant_id: id,
       delta: next - current,
@@ -243,7 +246,10 @@ function OrdersAdmin() {
       .from("orders")
       .update({ status: status as never })
       .eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     toast.success("Order updated");
     qc.invalidateQueries({ queryKey: ["admin-orders"] });
   };
