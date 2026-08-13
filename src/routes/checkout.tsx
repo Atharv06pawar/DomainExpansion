@@ -1,0 +1,164 @@
+import { useEffect, useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/use-auth";
+import { cartTotal, useCart } from "@/lib/cart";
+import { inr } from "@/lib/format";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+export const Route = createFileRoute("/checkout")({
+  head: () => ({
+    meta: [
+      { title: "Checkout — Kanda" },
+      { name: "description", content: "Confirm your shipping address and place your Kanda order." },
+      { property: "og:title", content: "Checkout — Kanda" },
+      { property: "og:description", content: "Confirm shipping and place your order." },
+    ],
+  }),
+  component: Checkout,
+});
+
+type Address = {
+  full_name: string;
+  phone: string;
+  line1: string;
+  city: string;
+  state: string;
+  pincode: string;
+};
+
+const EMPTY: Address = { full_name: "", phone: "", line1: "", city: "", state: "", pincode: "" };
+
+function Checkout() {
+  const { user, loading } = useAuth();
+  const { data: lines } = useCart();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const [address, setAddress] = useState<Address>(EMPTY);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    supabase
+      .from("profiles")
+      .select("full_name, phone, address")
+      .eq("id", user.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!data) return;
+        const saved = (data.address ?? {}) as Partial<Address>;
+        setAddress((prev) => ({
+          ...prev,
+          ...saved,
+          full_name: saved.full_name ?? data.full_name ?? "",
+          phone: saved.phone ?? data.phone ?? "",
+        }));
+      });
+  }, [user]);
+
+  if (!loading && !user) {
+    return (
+      <div className="py-32 text-center">
+        <h1 className="font-display text-3xl">Sign in to check out</h1>
+        <Link
+          to="/auth"
+          search={{ next: "/checkout" }}
+          className="mt-3 inline-block text-sm underline underline-offset-4"
+        >
+          Sign in
+        </Link>
+      </div>
+    );
+  }
+
+  const subtotal = cartTotal(lines);
+
+  const placeOrder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      const { data: orderId, error } = await supabase.rpc("place_order", {
+        p_address: address as unknown as Record<string, string>,
+      });
+      if (error) throw error;
+      await supabase
+        .from("profiles")
+        .update({ address: address as unknown as Record<string, string>, full_name: address.full_name, phone: address.phone })
+        .eq("id", user!.id);
+      qc.invalidateQueries({ queryKey: ["cart", user?.id] });
+      qc.invalidateQueries({ queryKey: ["orders"] });
+      toast.success("Order placed — stock reserved");
+      navigate({ to: "/orders/$id", params: { id: orderId as string } });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not place the order");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="mx-auto grid max-w-5xl gap-12 px-6 py-12 lg:grid-cols-[1.2fr_1fr]">
+      <div>
+        <h1 className="font-display text-4xl">Checkout</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Placing the order locks stock for 30 minutes while payment completes.
+        </p>
+        <form onSubmit={placeOrder} className="mt-8 space-y-4">
+          <Field id="full_name" label="Full name" value={address.full_name} onChange={(v) => setAddress({ ...address, full_name: v })} />
+          <Field id="phone" label="Phone" value={address.phone} onChange={(v) => setAddress({ ...address, phone: v })} />
+          <Field id="line1" label="Address" value={address.line1} onChange={(v) => setAddress({ ...address, line1: v })} />
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field id="city" label="City" value={address.city} onChange={(v) => setAddress({ ...address, city: v })} />
+            <Field id="state" label="State" value={address.state} onChange={(v) => setAddress({ ...address, state: v })} />
+            <Field id="pincode" label="PIN code" value={address.pincode} onChange={(v) => setAddress({ ...address, pincode: v })} />
+          </div>
+          <Button type="submit" size="lg" className="w-full" disabled={busy || !lines?.length}>
+            {busy ? "Reserving stock…" : `Place order · ${inr(subtotal)}`}
+          </Button>
+        </form>
+      </div>
+
+      <aside className="h-fit rounded-lg border border-border p-6">
+        <h2 className="text-xs uppercase tracking-widest text-muted-foreground">Order summary</h2>
+        <div className="mt-4 space-y-3">
+          {(lines ?? []).map((l) => (
+            <div key={l.id} className="flex justify-between gap-4 text-sm">
+              <span className="min-w-0">
+                {l.product_name}
+                <span className="text-muted-foreground"> × {l.qty}</span>
+              </span>
+              <span className="shrink-0">{inr(l.price * l.qty)}</span>
+            </div>
+          ))}
+        </div>
+        <div className="mt-5 flex justify-between border-t border-border pt-4">
+          <span className="text-sm">Total</span>
+          <span className="font-display text-2xl">{inr(subtotal)}</span>
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+function Field({
+  id,
+  label,
+  value,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      <Input id={id} value={value} onChange={(e) => onChange(e.target.value)} required />
+    </div>
+  );
+}
