@@ -5,7 +5,7 @@ import { streamText, tool, stepCountIs } from "ai";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 
-const MODEL = "google/gemini-3.6-flash";
+const MODEL = "llama-3.3-70b-versatile";
 const MAX_HISTORY = 40;
 
 type ChatMessage = {
@@ -97,11 +97,11 @@ export const Route = createFileRoute("/api/chat")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const apiKey = process.env["LOVABLE_API_KEY"];
+        const apiKey = process.env["GROQ_API_KEY"];
         const url = process.env["SUPABASE_URL"];
         const publishable = process.env["SUPABASE_PUBLISHABLE_KEY"];
         if (!apiKey || !url || !publishable) {
-          return jsonError("Assistant is not configured.", 500);
+          return jsonError("Assistant is not configured. Add GROQ_API_KEY to Replit Secrets.", 500);
         }
 
         const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
@@ -534,9 +534,9 @@ export const Route = createFileRoute("/api/chat")({
         };
 
         const gateway = createOpenAICompatible({
-          name: "lovable",
-          baseURL: "https://ai.gateway.lovable.dev/v1",
-          headers: { "Lovable-API-Key": apiKey, "X-Lovable-AIG-SDK": "vercel-ai-sdk" },
+          name: "groq",
+          baseURL: "https://api.groq.com/openai/v1",
+          headers: { Authorization: `Bearer ${apiKey}` },
         });
 
         const result = streamText({
