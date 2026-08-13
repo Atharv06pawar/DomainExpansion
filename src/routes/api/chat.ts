@@ -46,7 +46,7 @@ export const Route = createFileRoute("/api/chat")({
           args: unknown;
           outcome: string;
           risk: string;
-          reason?: string;
+          reason?: string | undefined;
           latency: number;
         }) => {
           await supabase.from("ai_action_log").insert({
