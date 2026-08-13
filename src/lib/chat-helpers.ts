@@ -3,8 +3,11 @@
 
 export function stripFunctionTags(text: string): string {
   return text
-    .replace(/<?_?function[^>]*>[\s\S]*?<\/function>/gi, "")
+    .replace(/<\/?_?function[^>]*>[\s\S]*?<\/function>/gi, "")
     .replace(/```json[\s\S]*?```/g, "")
+    // Remove any leaked UNTRUSTED_DATA sentinel strings that the model may echo.
+    .replace(/<<<UNTRUSTED_DATA>>>/g, "")
+    .replace(/<<\/UNTRUSTED_DATA>>>/g, "")
     .trim();
 }
 
@@ -43,7 +46,15 @@ export function queryTokens(query: string) {
     .filter(
       (token) =>
         token.length > 1 &&
-        !["a", "an", "the", "me", "show", "find", "for", "with"].includes(token),
+        ![
+          // articles / prepositions
+          "a", "an", "the", "me", "for", "with", "in", "of", "is", "are", "at",
+          // browse-intent words that should NOT become search constraints
+          "show", "find", "get", "give", "list", "all", "any",
+          "search", "what", "which", "available", "items",
+          // the literal word "product/products" (it's the catalogue, not a keyword)
+          "product", "products",
+        ].includes(token),
     );
 }
 
