@@ -6,9 +6,9 @@ import { ProductTile, type TileProduct } from "@/components/product-tile";
 import { Input } from "@/components/ui/input";
 
 type ShopSearch = {
-  q?: string;
-  cat?: string;
-  sort?: string;
+  q?: string | undefined;
+  cat?: string | undefined;
+  sort?: string | undefined;
 };
 
 export const Route = createFileRoute("/shop")({
