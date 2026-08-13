@@ -16,9 +16,8 @@ export const Route = createFileRoute("/auth")({
       { property: "og:description", content: "Access your Kanda cart, orders and assistant." },
     ],
   }),
-  validateSearch: (search: Record<string, unknown>) => ({
-    next: typeof search['next'] === "string" ? (search['next'] as string) : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): { next?: string | undefined } =>
+    typeof search['next'] === "string" ? { next: search['next'] as string } : {},
   component: AuthPage,
 });
 
