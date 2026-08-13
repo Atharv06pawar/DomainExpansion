@@ -123,7 +123,7 @@ export const Route = createFileRoute("/api/chat")({
                 args: { order_number },
                 outcome: error ? "error" : "allowed",
                 risk: "high",
-                reason: error?.message ?? null,
+                reason: error?.message,
                 latency: Date.now() - started,
               });
               return error ? { ok: false, error: error.message } : result;
