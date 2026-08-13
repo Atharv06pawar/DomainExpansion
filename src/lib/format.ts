@@ -29,8 +29,8 @@ export function timeStamp(value: string | Date | null | undefined) {
 export function relativeTime(value: string | Date) {
   const d = typeof value === "string" ? new Date(value) : value;
   const diff = Date.now() - d.getTime();
+  if (diff < 60000) return "just now";
   const mins = Math.round(diff / 60000);
-  if (mins < 1) return "just now";
   if (mins < 60) return `${mins}m ago`;
   const hours = Math.round(mins / 60);
   if (hours < 24) return `${hours}h ago`;

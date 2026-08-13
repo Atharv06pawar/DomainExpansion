@@ -199,6 +199,9 @@ export function AssistantDock() {
             setMessages([...next, { role: "assistant", content: display || "…", created_at: assistantCreatedAt }]);
           } else if (evt.t === "tool") {
             setTool(evt.name ?? null);
+            if (evt.name === "add_to_cart") {
+              queryClient.invalidateQueries({ queryKey: ["cart", user?.id] });
+            }
           } else if (evt.t === "error") {
             const isToolFailed = typeof evt.d === "string" && evt.d.includes("tool_use_failed");
             if (isToolFailed) {

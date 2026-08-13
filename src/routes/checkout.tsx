@@ -91,8 +91,36 @@ function Checkout() {
         .eq("id", user!.id);
       qc.invalidateQueries({ queryKey: ["cart", user?.id] });
       qc.invalidateQueries({ queryKey: ["orders"] });
-      toast.success("Order placed — stock reserved");
-      navigate({ to: "/orders/$id", params: { id: orderId as string } });
+
+      // Redirect to Stripe Checkout. If session creation fails, fall back to the
+      // order page — stock is reserved and the customer can retry payment later.
+      const sessionResult = await supabase.auth.getSession();
+      const token = "session" in sessionResult.data && sessionResult.data.session
+        ? sessionResult.data.session.access_token
+        : null;
+      let stripeUrl: string | null = null;
+      if (token) {
+        try {
+          const res = await fetch("/api/payment", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ orderId }),
+          });
+          if (res.ok) {
+            const payload = await res.json() as { url?: string };
+            stripeUrl = payload.url ?? null;
+          }
+        } catch {
+          // ignore — fall back to order page below
+        }
+      }
+
+      if (stripeUrl) {
+        window.location.href = stripeUrl;
+      } else {
+        toast.success("Order placed — stock reserved");
+        navigate({ to: "/orders/$id", params: { id: orderId as string }, search: { payment: undefined } });
+      }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not place the order");
     } finally {

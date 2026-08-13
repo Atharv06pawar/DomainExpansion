@@ -16,6 +16,9 @@ export const Route = createFileRoute("/orders/$id")({
       { property: "og:description", content: "Live order status and cancellation." },
     ],
   }),
+  validateSearch: (s: Record<string, unknown>) => ({
+    payment: (s["payment"] as string | undefined) ?? undefined,
+  }),
   component: OrderDetail,
 });
 
@@ -23,6 +26,7 @@ const CANCELLABLE = ["pending_payment", "paid", "processing"];
 
 function OrderDetail() {
   const { id } = Route.useParams();
+  const { payment: paymentParam } = Route.useSearch();
   const { user } = useAuth();
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
@@ -103,6 +107,16 @@ function OrderDetail() {
           {STATUS_LABEL[data.status] ?? data.status}
         </span>
       </div>
+      {paymentParam === "success" && (
+        <p className="mt-3 rounded-lg bg-success/10 px-4 py-2 text-sm text-success">
+          Payment received — your order is confirmed.
+        </p>
+      )}
+      {paymentParam === "cancelled" && (
+        <p className="mt-3 rounded-lg bg-muted px-4 py-2 text-sm text-muted-foreground">
+          Payment was not completed. Your stock reservation is held for 20 minutes.
+        </p>
+      )}
       <p className="mt-2 text-sm text-muted-foreground">Placed {timeStamp(data.placed_at)}</p>
       {data.cancel_reason && (
         <p className="mt-1 text-sm text-destructive">{data.cancel_reason}</p>

@@ -17,9 +17,13 @@ import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as ApiPaymentRouteImport } from './routes/api/payment'
+import { Route as ApiWebhookRouteImport } from './routes/api/webhook'
+import { Route as AuthUpdatePasswordRouteImport } from './routes/auth.update-password'
 import { Route as OrdersIndexRouteImport } from './routes/orders.index'
 import { Route as OrdersIdRouteImport } from './routes/orders.$id'
 import { Route as ProductSlugRouteImport } from './routes/product.$slug'
+import { Route as ApiCronExpireReservationsRouteImport } from './routes/api/cron/expire-reservations'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -61,6 +65,21 @@ const ApiChatRoute = ApiChatRouteImport.update({
   path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPaymentRoute = ApiPaymentRouteImport.update({
+  id: '/api/payment',
+  path: '/api/payment',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWebhookRoute = ApiWebhookRouteImport.update({
+  id: '/api/webhook',
+  path: '/api/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthUpdatePasswordRoute = AuthUpdatePasswordRouteImport.update({
+  id: '/update-password',
+  path: '/update-password',
+  getParentRoute: () => AuthRoute,
+} as any)
 const OrdersIndexRoute = OrdersIndexRouteImport.update({
   id: '/orders/',
   path: '/orders/',
@@ -76,46 +95,64 @@ const ProductSlugRoute = ProductSlugRouteImport.update({
   path: '/product/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCronExpireReservationsRoute =
+  ApiCronExpireReservationsRouteImport.update({
+    id: '/api/cron/expire-reservations',
+    path: '/api/cron/expire-reservations',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
-  '/auth': typeof AuthRoute
+  '/auth': typeof AuthRouteWithChildren
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/profile': typeof ProfileRoute
   '/shop': typeof ShopRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/payment': typeof ApiPaymentRoute
+  '/api/webhook': typeof ApiWebhookRoute
+  '/auth/update-password': typeof AuthUpdatePasswordRoute
   '/orders/$id': typeof OrdersIdRoute
   '/product/$slug': typeof ProductSlugRoute
   '/orders/': typeof OrdersIndexRoute
+  '/api/cron/expire-reservations': typeof ApiCronExpireReservationsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
-  '/auth': typeof AuthRoute
+  '/auth': typeof AuthRouteWithChildren
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/profile': typeof ProfileRoute
   '/shop': typeof ShopRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/payment': typeof ApiPaymentRoute
+  '/api/webhook': typeof ApiWebhookRoute
+  '/auth/update-password': typeof AuthUpdatePasswordRoute
   '/orders/$id': typeof OrdersIdRoute
   '/product/$slug': typeof ProductSlugRoute
   '/orders': typeof OrdersIndexRoute
+  '/api/cron/expire-reservations': typeof ApiCronExpireReservationsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
-  '/auth': typeof AuthRoute
+  '/auth': typeof AuthRouteWithChildren
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/profile': typeof ProfileRoute
   '/shop': typeof ShopRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/payment': typeof ApiPaymentRoute
+  '/api/webhook': typeof ApiWebhookRoute
+  '/auth/update-password': typeof AuthUpdatePasswordRoute
   '/orders/$id': typeof OrdersIdRoute
   '/product/$slug': typeof ProductSlugRoute
   '/orders/': typeof OrdersIndexRoute
+  '/api/cron/expire-reservations': typeof ApiCronExpireReservationsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -128,9 +165,13 @@ export interface FileRouteTypes {
     | '/profile'
     | '/shop'
     | '/api/chat'
+    | '/api/payment'
+    | '/api/webhook'
+    | '/auth/update-password'
     | '/orders/$id'
     | '/product/$slug'
     | '/orders/'
+    | '/api/cron/expire-reservations'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -141,9 +182,13 @@ export interface FileRouteTypes {
     | '/profile'
     | '/shop'
     | '/api/chat'
+    | '/api/payment'
+    | '/api/webhook'
+    | '/auth/update-password'
     | '/orders/$id'
     | '/product/$slug'
     | '/orders'
+    | '/api/cron/expire-reservations'
   id:
     | '__root__'
     | '/'
@@ -154,23 +199,30 @@ export interface FileRouteTypes {
     | '/profile'
     | '/shop'
     | '/api/chat'
+    | '/api/payment'
+    | '/api/webhook'
+    | '/auth/update-password'
     | '/orders/$id'
     | '/product/$slug'
     | '/orders/'
+    | '/api/cron/expire-reservations'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
-  AuthRoute: typeof AuthRoute
+  AuthRoute: typeof AuthRouteWithChildren
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
   ProfileRoute: typeof ProfileRoute
   ShopRoute: typeof ShopRoute
   ApiChatRoute: typeof ApiChatRoute
+  ApiPaymentRoute: typeof ApiPaymentRoute
+  ApiWebhookRoute: typeof ApiWebhookRoute
   OrdersIdRoute: typeof OrdersIdRoute
   ProductSlugRoute: typeof ProductSlugRoute
   OrdersIndexRoute: typeof OrdersIndexRoute
+  ApiCronExpireReservationsRoute: typeof ApiCronExpireReservationsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -231,6 +283,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/payment': {
+      id: '/api/payment'
+      path: '/api/payment'
+      fullPath: '/api/payment'
+      preLoaderRoute: typeof ApiPaymentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/webhook': {
+      id: '/api/webhook'
+      path: '/api/webhook'
+      fullPath: '/api/webhook'
+      preLoaderRoute: typeof ApiWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/update-password': {
+      id: '/auth/update-password'
+      path: '/update-password'
+      fullPath: '/auth/update-password'
+      preLoaderRoute: typeof AuthUpdatePasswordRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/orders/': {
       id: '/orders/'
       path: '/orders'
@@ -252,21 +325,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/cron/expire-reservations': {
+      id: '/api/cron/expire-reservations'
+      path: '/api/cron/expire-reservations'
+      fullPath: '/api/cron/expire-reservations'
+      preLoaderRoute: typeof ApiCronExpireReservationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
+
+interface AuthRouteChildren {
+  AuthUpdatePasswordRoute: typeof AuthUpdatePasswordRoute
+}
+
+const AuthRouteChildren: AuthRouteChildren = {
+  AuthUpdatePasswordRoute: AuthUpdatePasswordRoute,
+}
+
+const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
-  AuthRoute: AuthRoute,
+  AuthRoute: AuthRouteWithChildren,
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
   ProfileRoute: ProfileRoute,
   ShopRoute: ShopRoute,
   ApiChatRoute: ApiChatRoute,
+  ApiPaymentRoute: ApiPaymentRoute,
+  ApiWebhookRoute: ApiWebhookRoute,
   OrdersIdRoute: OrdersIdRoute,
   ProductSlugRoute: ProductSlugRoute,
   OrdersIndexRoute: OrdersIndexRoute,
+  ApiCronExpireReservationsRoute: ApiCronExpireReservationsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

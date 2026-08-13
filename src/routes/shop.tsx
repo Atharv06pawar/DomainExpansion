@@ -1,9 +1,15 @@
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { ProductTile, type TileProduct } from "@/components/product-tile";
 import { Input } from "@/components/ui/input";
+
+/** Strip characters that corrupt PostgREST filter expressions. */
+function sanitizeQ(raw: string): string {
+  return raw.replace(/[,.()`*\\%]/g, "").trim();
+}
 
 type ShopSearch = {
   q?: string | undefined;
@@ -44,9 +50,25 @@ const SORTS = [
 function Shop() {
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/shop" });
+  // Local state for the raw input so we can debounce before writing to the URL.
+  const [inputValue, setInputValue] = useState(search.q ?? "");
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const setSearch = (patch: ShopSearch) =>
     navigate({ search: (prev: ShopSearch) => ({ ...prev, ...patch }) });
+
+  // Sync input when URL changes externally (e.g. browser back/forward).
+  useEffect(() => {
+    setInputValue(search.q ?? "");
+  }, [search.q]);
+
+  const handleSearchInput = (raw: string) => {
+    setInputValue(raw);
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      setSearch({ q: raw || undefined });
+    }, 300);
+  };
 
   const { data: categories } = useQuery({
     queryKey: ["categories"],
@@ -69,9 +91,12 @@ function Shop() {
         .eq("is_active", true);
 
       if (search.q) {
-        query = query.or(
-          `name.ilike.%${search.q}%,description.ilike.%${search.q}%,brand.ilike.%${search.q}%`,
-        );
+        const safe = sanitizeQ(search.q);
+        if (safe) {
+          query = query.or(
+            `name.ilike.%${safe}%,description.ilike.%${safe}%,brand.ilike.%${safe}%`,
+          );
+        }
       }
       if (search.cat) {
         const cat = (categories ?? []).find((c) => c.slug === search.cat);
@@ -95,8 +120,8 @@ function Shop() {
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            value={search.q ?? ""}
-            onChange={(e) => setSearch({ q: e.target.value || undefined })}
+            value={inputValue}
+            onChange={(e) => handleSearchInput(e.target.value)}
             placeholder="Search products, brands, materials…"
             className="pl-9"
             aria-label="Search products"

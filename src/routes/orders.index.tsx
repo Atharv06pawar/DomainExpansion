@@ -66,6 +66,7 @@ function Orders() {
               key={o.id}
               to="/orders/$id"
               params={{ id: o.id }}
+              search={{ payment: undefined }}
               className="flex items-center gap-4 py-5 transition-colors hover:bg-accent/40"
             >
               <div className="min-w-0 flex-1">
