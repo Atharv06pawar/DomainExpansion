@@ -5,7 +5,7 @@ import { streamText, tool, stepCountIs } from "ai";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 
-const MODEL = "llama-3.3-70b-versatile";
+const MODEL = "llama-3.1-8b-instant";
 const MAX_HISTORY = 40;
 
 type ChatMessage = {
@@ -63,6 +63,33 @@ function jsonError(message: string, status: number) {
     status,
     headers: { "Content-Type": "application/json" },
   });
+}
+
+// Llama 3.x sometimes emits tool calls as raw <function>...</function> text
+// instead of structured tool calls. Strip these before displaying or persisting.
+function stripFunctionTags(text: string): string {
+  return text
+    .replace(/<function[^>]*>[\s\S]*?<\/function>/gi, "")
+    .replace(/```json[\s\S]*?```/g, "")
+    .trim();
+}
+
+function friendlyError(err: unknown): string {
+  const msg = err instanceof Error
+    ? err.message
+    : typeof err === "string"
+    ? err
+    : JSON.stringify(err);
+  if (/rate limit/i.test(msg) || /429/i.test(msg) || /TPD|TPM/i.test(msg)) {
+    return "The AI assistant is busy right now (rate limit reached). Please wait a minute and try again.";
+  }
+  if (/quota/i.test(msg) || /billing/i.test(msg)) {
+    return "The AI assistant has reached its daily limit. Please try again tomorrow.";
+  }
+  if (/tool_use_failed/i.test(msg)) {
+    return "There was a hiccup — please try again.";
+  }
+  return msg;
 }
 
 function normalize(value: unknown) {
@@ -189,7 +216,14 @@ export const Route = createFileRoute("/api/chat")({
 
         const messages = [...(history ?? [])]
           .reverse()
-          .filter((entry): entry is ChatMessage => (entry.role === "user" || entry.role === "assistant") && Boolean(entry.content));
+          .filter((entry): entry is ChatMessage =>
+            (entry.role === "user" || entry.role === "assistant") &&
+            Boolean(entry.content) &&
+            // Drop any assistant messages that contain raw <function> tags —
+            // they are malformed Llama tool-call attempts that will corrupt the
+            // next request's tool name if re-sent as history.
+            !(entry.role === "assistant" && /<function/i.test(entry.content ?? ""))
+          );
 
         const log = async (entry: {
           tool: string;
@@ -386,8 +420,8 @@ export const Route = createFileRoute("/api/chat")({
           }),
           list_orders: tool({
             description: "List the signed-in customer's recent orders with item names, totals, current status, and last update time.",
-            inputSchema: z.object({ limit: z.number().int().min(1).max(10).default(5) }),
-            execute: async ({ limit }) => {
+            inputSchema: z.object({ limit: z.number().int().min(1).max(10).optional() }),
+            execute: async ({ limit = 5 }) => {
               const started = Date.now();
               const { data, error } = await supabase
                 .from("orders")
@@ -407,8 +441,8 @@ export const Route = createFileRoute("/api/chat")({
           }),
           get_order_status: tool({
             description:
-              "Look up one of the signed-in customer's orders by order number, or the latest order when no number is given. Return only the current status, last update, payment status, and items available from live data.",
-            inputSchema: z.object({ order_number: z.string().trim().nullable().default(null) }),
+              "Look up one of the signed-in customer's orders by order number, or the latest order when no number is given. Return only the current status, last update, payment status, and items available from live data. Pass order_number as empty string to get the latest order.",
+            inputSchema: z.object({ order_number: z.string().optional() }),
             execute: async ({ order_number }) => {
               const started = Date.now();
               let query = supabase
@@ -436,10 +470,10 @@ export const Route = createFileRoute("/api/chat")({
               "Start or complete cancellation of the customer's own order. On the first request, call this without confirmation and it creates a server-side confirmation request. Only call it again after the customer explicitly confirms in a later message. Never invent or reuse an order number from outside this conversation.",
             inputSchema: z.object({
               order_number: z.string().trim(),
-              confirmation_requested: z.boolean().default(false),
-              reason: z.string().trim().nullable().default(null),
+              confirmation_requested: z.boolean().optional(),
+              reason: z.string().trim().optional(),
             }),
-            execute: async ({ order_number, confirmation_requested, reason }) => {
+            execute: async ({ order_number, confirmation_requested = false, reason = null }) => {
               const started = Date.now();
               const { data: order } = await supabase
                 .from("orders")
@@ -545,8 +579,8 @@ export const Route = createFileRoute("/api/chat")({
           tools,
           system: [
             "You are Kanda's commerce assistant for a small online store.",
-            "You are an action-oriented commerce agent, not a generic chatbot.",
-            "Use tools for every product, inventory, order, status, recommendation, and cancellation question. Never answer from general knowledge when live catalogue or order data is needed.",
+            "You are helpful and conversational. For greetings, thanks, or small-talk reply briefly without calling any tool.",
+            "Only call tools when the customer's message clearly asks about products, stock, orders, or cancellations. Do not call tools for 'hi', 'hello', 'thanks', or unrelated conversation.",
             "For product searches, convert natural language into structured filters. Use category for categories, color and size for variants, max_price for budgets, tags or keywords for intent, and in_stock true unless the customer asks about sold-out items.",
             "For recommendations, use recommend_products with the user's category, budget, and focused use-case keywords. Only recommend products returned by the tool and explain the tradeoff using live price, rating, specs, and stock.",
             "For latest-order questions use get_order_status with a null order number. For a specific order use its exact order number. The available order tracking data is status and last updated time; do not invent carriers, tracking numbers, or delivery dates.",
@@ -572,26 +606,29 @@ export const Route = createFileRoute("/api/chat")({
                   controller.enqueue(encoder.encode(JSON.stringify({ t: "tool", name: part.toolName }) + "\n"));
                 } else if (part.type === "error") {
                   streamFailed = true;
-                  controller.enqueue(encoder.encode(JSON.stringify({ t: "error", d: String(part.error) }) + "\n"));
+                  controller.enqueue(encoder.encode(JSON.stringify({ t: "error", d: friendlyError(part.error) }) + "\n"));
                 }
               }
             } catch (err) {
               streamFailed = true;
-              controller.enqueue(encoder.encode(JSON.stringify({ t: "error", d: String(err) }) + "\n"));
+              controller.enqueue(encoder.encode(JSON.stringify({ t: "error", d: friendlyError(err) }) + "\n"));
             }
 
             if (!streamFailed && assistantText.trim()) {
-              const { error } = await supabase.from("chat_messages").insert({
-                thread_id: threadId,
-                role: "assistant",
-                content: assistantText,
-              });
-              if (!error) {
-                await supabase
-                  .from("chat_threads")
-                  .update({ updated_at: new Date().toISOString() })
-                  .eq("id", threadId)
-                  .eq("user_id", user.id);
+              const cleanText = stripFunctionTags(assistantText);
+              if (cleanText) {
+                const { error } = await supabase.from("chat_messages").insert({
+                  thread_id: threadId,
+                  role: "assistant",
+                  content: cleanText,
+                });
+                if (!error) {
+                  await supabase
+                    .from("chat_threads")
+                    .update({ updated_at: new Date().toISOString() })
+                    .eq("id", threadId)
+                    .eq("user_id", user.id);
+                }
               }
             }
 

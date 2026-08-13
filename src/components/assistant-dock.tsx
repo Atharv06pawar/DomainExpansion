@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { MessageCircle, Send, X } from "lucide-react";
+import { MessageCircle, Send, Trash2, X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -17,6 +17,15 @@ const WELCOME: Msg = {
   content: "Hi — I can find products, recommend from live stock, look up your orders or cancel one. What do you need?",
   created_at: new Date(0).toISOString(),
 };
+
+// Llama sometimes emits raw <function>…</function> text instead of a tool call.
+// Strip it from what we show the user.
+function stripFunctionTags(text: string): string {
+  return text
+    .replace(/<function[^>]*>[\s\S]*?<\/function>/gi, "")
+    .replace(/```json[\s\S]*?```/g, "")
+    .trim();
+}
 
 function messageTime(value: string) {
   if (value === WELCOME.created_at) return "";
@@ -126,6 +135,23 @@ export function AssistantDock() {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, busy]);
 
+  const clearChat = async () => {
+    // Reset local state immediately (optimistic)
+    const previousThreadId = threadId;
+    setMessages([WELCOME]);
+    setThreadId(null);
+    setInput("");
+    setTool(null);
+
+    // Delete the thread from Supabase — messages cascade-delete via FK
+    if (previousThreadId) {
+      await supabase
+        .from("chat_threads")
+        .delete()
+        .eq("id", previousThreadId);
+    }
+  };
+
   const send = async () => {
     const text = input.trim();
     if (!text || busy || loadingHistory) return;
@@ -169,12 +195,20 @@ export function AssistantDock() {
             setThreadId(evt.id);
           } else if (evt.t === "text") {
             acc += evt.d ?? "";
-            setMessages([...next, { role: "assistant", content: acc, created_at: assistantCreatedAt }]);
+            const display = stripFunctionTags(acc);
+            setMessages([...next, { role: "assistant", content: display || "…", created_at: assistantCreatedAt }]);
           } else if (evt.t === "tool") {
             setTool(evt.name ?? null);
           } else if (evt.t === "error") {
-            acc += `\n\n_Something went wrong: ${evt.d}_`;
-            setMessages([...next, { role: "assistant", content: acc, created_at: assistantCreatedAt }]);
+            const isToolFailed = typeof evt.d === "string" && evt.d.includes("tool_use_failed");
+            if (isToolFailed) {
+              // Corrupt thread — auto-reset so next message starts a clean thread
+              setThreadId(null);
+              acc += "\n\n_There was a hiccup — please try again._";
+            } else {
+              acc += `\n\n_Something went wrong: ${typeof evt.d === "string" ? evt.d : JSON.stringify(evt.d)}_`;
+            }
+            setMessages([...next, { role: "assistant", content: stripFunctionTags(acc) || "_There was a hiccup — please try again._", created_at: assistantCreatedAt }]);
           }
         }
       }
@@ -207,11 +241,22 @@ export function AssistantDock() {
 
       {open && (
         <div className="fixed bottom-24 right-6 z-50 flex h-[32rem] w-[min(24rem,calc(100vw-3rem))] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-2xl">
-          <div className="border-b border-border px-4 py-3">
-            <p className="text-sm">Kanda assistant</p>
-            <p className="text-xs text-muted-foreground">
-              {loadingHistory ? "Loading your conversation…" : "Reads live stock and your orders"}
-            </p>
+          <div className="flex items-center justify-between border-b border-border px-4 py-3">
+            <div>
+              <p className="text-sm">Kanda assistant</p>
+              <p className="text-xs text-muted-foreground">
+                {loadingHistory ? "Loading your conversation…" : "Reads live stock and your orders"}
+              </p>
+            </div>
+            <button
+              aria-label="Clear chat"
+              title="Clear chat"
+              onClick={clearChat}
+              disabled={busy}
+              className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-40"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
           </div>
 
           <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
