@@ -1,0 +1,12 @@
+node_modules
+.output
+.nitro
+dist
+.git
+.gitignore
+*.md
+*.log
+*.local
+.env*
+.DS_Store
+coverage
