@@ -436,7 +436,7 @@ export const Route = createFileRoute("/api/chat")({
                   if (createError) throw createError;
                   cartId = newCart.id;
                 }
-                
+
                 // Add or update item
                 const { data: existing } = await supabase
                   .from("cart_items")
@@ -444,7 +444,7 @@ export const Route = createFileRoute("/api/chat")({
                   .eq("cart_id", cartId)
                   .eq("variant_id", variant_id)
                   .maybeSingle();
-                  
+
                 let dbError = null;
                 if (existing) {
                   const { error } = await supabase
@@ -458,7 +458,7 @@ export const Route = createFileRoute("/api/chat")({
                     .insert({ cart_id: cartId, variant_id, qty });
                   dbError = error;
                 }
-                
+
                 if (dbError) throw dbError;
 
                 // Verify the item actually landed in the cart before declaring success.
