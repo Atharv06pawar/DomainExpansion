@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/auth/update-password")({
   head: () => ({
-    meta: [{ title: "Set new password — Kanda" }],
+    meta: [{ title: "Set new password — Domain Expansion" }],
   }),
   component: UpdatePassword,
 });

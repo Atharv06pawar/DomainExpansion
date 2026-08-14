@@ -6,13 +6,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/use-auth";
 import { inr, timeStamp, STATUS_LABEL, STATUS_TONE } from "@/lib/format";
 import { Button } from "@/components/ui/button";
+import { ProductArtwork } from "@/components/product-tile";
 
 export const Route = createFileRoute("/orders/$id")({
   head: () => ({
     meta: [
-      { title: "Order details — Kanda" },
-      { name: "description", content: "Live status, items and cancellation for your Kanda order." },
-      { property: "og:title", content: "Order details — Kanda" },
+      { title: "Order details — Domain Expansion" },
+      { name: "description", content: "Live status, items and cancellation for your Domain Expansion order." },
+      { property: "og:title", content: "Order details — Domain Expansion" },
       { property: "og:description", content: "Live order status and cancellation." },
     ],
   }),
@@ -37,7 +38,7 @@ function OrderDetail() {
       const { data, error } = await supabase
         .from("orders")
         .select(
-          "id, order_number, status, subtotal, total, placed_at, cancelled_at, cancel_reason, shipping_address, order_items(id, product_name, variant_label, qty, unit_price), payments(status, provider, created_at)",
+          "id, order_number, status, subtotal, total, placed_at, cancelled_at, cancel_reason, shipping_address, order_items(id, product_name, variant_label, qty, unit_price, product_variants(products(image_url, slug))), payments(status, provider, created_at)",
         )
         .eq("id", id)
         .maybeSingle();
@@ -123,17 +124,29 @@ function OrderDetail() {
       )}
 
       <div className="mt-8 divide-y divide-border border-y border-border">
-        {(data.order_items ?? []).map((i) => (
-          <div key={i.id} className="flex items-center gap-4 py-4 text-sm">
-            <div className="min-w-0 flex-1">
-              <p>{i.product_name}</p>
-              <p className="text-xs text-muted-foreground">
-                {i.variant_label ?? "Standard"} × {i.qty}
-              </p>
+        {(data.order_items ?? []).map((i) => {
+          const pv = i.product_variants as unknown as { products: { image_url: string | null; slug: string } } | null;
+          const imgUrl = pv?.products?.image_url;
+          const slug = pv?.products?.slug ?? i.product_name.toLowerCase().replace(/\s+/g, "-");
+          return (
+            <div key={i.id} className="flex items-center gap-4 py-4 text-sm">
+              <div className="h-12 w-12 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
+                {imgUrl ? (
+                  <img src={imgUrl} alt={i.product_name} className="h-full w-full object-cover" />
+                ) : (
+                  <ProductArtwork seed={slug} label={i.product_name} className="h-full w-full" />
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="font-medium">{i.product_name}</p>
+                <p className="text-xs text-muted-foreground">
+                  {i.variant_label ?? "Standard"} × {i.qty}
+                </p>
+              </div>
+              <span className="font-medium">{inr(Number(i.unit_price) * i.qty)}</span>
             </div>
-            <span>{inr(Number(i.unit_price) * i.qty)}</span>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       <div className="mt-6 flex justify-between">

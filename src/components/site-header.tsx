@@ -16,7 +16,7 @@ function ThemeToggle() {
   const [dark, setDark] = useState(false);
 
   useEffect(() => {
-    const stored = window.localStorage.getItem("kanda-theme");
+    const stored = window.localStorage.getItem("de-theme") || window.localStorage.getItem("kanda-theme");
     const isDark = stored === "dark";
     setDark(isDark);
     document.documentElement.classList.toggle("dark", isDark);
@@ -30,7 +30,7 @@ function ThemeToggle() {
         const next = !dark;
         setDark(next);
         document.documentElement.classList.toggle("dark", next);
-        window.localStorage.setItem("kanda-theme", next ? "dark" : "light");
+        window.localStorage.setItem("de-theme", next ? "dark" : "light");
       }}
     >
       {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
@@ -47,8 +47,13 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-6">
-        <Link to="/" className="font-display text-xl tracking-tight">
-          Kanda
+        <Link to="/" className="flex items-center gap-2.5 group focus:outline-none" aria-label="Domain Expansion Home">
+          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-foreground text-background font-display font-bold text-sm tracking-tighter shadow-sm transition-transform group-hover:scale-105">
+            DE
+          </span>
+          <span className="font-display text-lg tracking-tight text-foreground sm:inline-block">
+            Domain Expansion
+          </span>
         </Link>
         <nav className="hidden items-center gap-5 text-sm text-muted-foreground md:flex">
           <Link to="/shop" className="hover:text-foreground" activeProps={{ className: "text-foreground" }}>

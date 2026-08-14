@@ -12,9 +12,9 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/product/$slug")({
   head: ({ params }) => ({
     meta: [
-      { title: `${params.slug.replace(/-/g, " ")} — Kanda` },
-      { name: "description", content: "Product details, live stock and reviews at Kanda." },
-      { property: "og:title", content: `${params.slug.replace(/-/g, " ")} — Kanda` },
+      { title: `${params.slug.replace(/-/g, " ")} — Domain Expansion` },
+      { name: "description", content: "Product details, live stock and reviews at Domain Expansion." },
+      { property: "og:title", content: `${params.slug.replace(/-/g, " ")} — Domain Expansion` },
       { property: "og:description", content: "Product details, live stock and reviews." },
     ],
   }),
@@ -27,6 +27,7 @@ function ProductPage() {
   const navigate = useNavigate();
   const { add } = useCartMutations();
   const [variantId, setVariantId] = useState<string | null>(null);
+  const [imgError, setImgError] = useState(false);
 
   const { data, isLoading } = useQuery({
     queryKey: ["product", slug],
@@ -86,8 +87,13 @@ function ProductPage() {
 
       <div className="mt-6 grid gap-12 lg:grid-cols-2">
         <div className="aspect-4/5 overflow-hidden rounded-lg border border-border">
-          {data.image_url ? (
-            <img src={data.image_url} alt={data.name} className="h-full w-full object-cover" />
+          {data.image_url && !imgError ? (
+            <img
+              src={data.image_url}
+              alt={data.name}
+              onError={() => setImgError(true)}
+              className="h-full w-full object-cover"
+            />
           ) : (
             <ProductArtwork seed={data.slug} label={data.name} className="h-full w-full" />
           )}

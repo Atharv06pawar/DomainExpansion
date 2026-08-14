@@ -6,13 +6,13 @@ import { ProductTile, type TileProduct } from "@/components/product-tile";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Kanda — AI-assisted store for small businesses" },
+      { title: "Domain Expansion — AI-assisted store for small businesses" },
       {
         name: "description",
         content:
-          "Browse apparel, electronics and accessories, then ask the Kanda assistant to find, track or cancel an order in plain language.",
+          "Browse apparel, electronics and accessories, then ask the Domain Expansion assistant to find, track or cancel an order in plain language.",
       },
-      { property: "og:title", content: "Kanda — AI-assisted store" },
+      { property: "og:title", content: "Domain Expansion — AI-assisted store" },
       {
         property: "og:description",
         content: "A storefront with a real AI commerce assistant wired to live inventory.",
@@ -59,7 +59,7 @@ function Index() {
           A small store that answers back.
         </h1>
         <p className="mt-5 max-w-xl text-base text-muted-foreground">
-          Kanda pairs a fast catalogue with an assistant that reads live stock, finds your orders
+          Domain Expansion pairs a fast catalogue with an assistant that reads live stock, finds your orders
           and cancels them for you — with every action logged and policy-checked.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">

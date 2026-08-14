@@ -10,9 +10,9 @@ import { Label } from "@/components/ui/label";
 export const Route = createFileRoute("/profile")({
   head: () => ({
     meta: [
-      { title: "Your profile — Kanda" },
-      { name: "description", content: "Update your Kanda contact details and default shipping address." },
-      { property: "og:title", content: "Your profile — Kanda" },
+      { title: "Your profile — Domain Expansion" },
+      { name: "description", content: "Update your Domain Expansion contact details and default shipping address." },
+      { property: "og:title", content: "Your profile — Domain Expansion" },
       { property: "og:description", content: "Manage your contact and shipping details." },
     ],
   }),

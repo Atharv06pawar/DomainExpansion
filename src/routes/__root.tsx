@@ -79,13 +79,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Kanda — AI commerce store" },
+      { title: "Domain Expansion — AI commerce store" },
       {
         name: "description",
         content:
-          "Kanda is a small-business storefront with a built-in AI commerce assistant that searches, recommends, tracks and cancels orders.",
+          "Domain Expansion is a small-business storefront with a built-in AI commerce assistant that searches, recommends, tracks and cancels orders.",
       },
-      { property: "og:title", content: "Kanda — AI commerce store" },
+      { property: "og:title", content: "Domain Expansion — AI commerce store" },
       {
         property: "og:description",
         content: "Shop apparel and electronics with a real AI commerce assistant.",
@@ -101,6 +101,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap",
       },
+      { rel: "icon", href: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2318181b'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' fill='%23fafafa' font-family='Georgia, serif' font-size='14' font-weight='bold' letter-spacing='-1'>DE</text></svg>", type: "image/svg+xml" },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
   }),
@@ -138,7 +139,7 @@ function RootComponent() {
           </main>
           <footer className="rule-top mt-24">
             <div className="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-10 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-              <p>Kanda — a demo storefront. Payments run in Stripe test mode.</p>
+              <p>Domain Expansion — a demo storefront. Payments run in Stripe test mode.</p>
               <p>Built with an AI commerce assistant that acts on real order data.</p>
             </div>
           </footer>

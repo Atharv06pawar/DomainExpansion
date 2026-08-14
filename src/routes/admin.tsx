@@ -8,6 +8,7 @@ import { inr, timeStamp, STATUS_LABEL, STATUS_TONE } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ProductArtwork } from "@/components/product-tile";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Select,
@@ -27,9 +28,9 @@ import {
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
-      { title: "Admin console — Kanda" },
-      { name: "description", content: "Manage Kanda inventory, orders and the AI action audit trail." },
-      { property: "og:title", content: "Admin console — Kanda" },
+      { title: "Admin console — Domain Expansion" },
+      { name: "description", content: "Manage Domain Expansion inventory, orders and the AI action audit trail." },
+      { property: "og:title", content: "Admin console — Domain Expansion" },
       { property: "og:description", content: "Inventory, orders and AI audit trail." },
     ],
   }),
@@ -294,7 +295,7 @@ function Products() {
         <table className="w-full text-sm">
           <thead className="border-b border-border text-left text-xs uppercase tracking-widest text-muted-foreground">
             <tr>
-              <th className="px-4 py-3">Name</th>
+              <th className="px-4 py-3">Product</th>
               <th className="px-4 py-3">Brand</th>
               <th className="px-4 py-3">Base price</th>
               <th className="px-4 py-3">Active</th>
@@ -304,7 +305,18 @@ function Products() {
           <tbody>
             {(data ?? []).map((p) => (
               <tr key={p.id} className="border-b border-border/60 last:border-0">
-                <td className="px-4 py-3">{p.name}</td>
+                <td className="px-4 py-3">
+                  <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 shrink-0 overflow-hidden rounded border border-border bg-muted">
+                      {p.image_url ? (
+                        <img src={p.image_url} alt={p.name} className="h-full w-full object-cover" />
+                      ) : (
+                        <ProductArtwork seed={p.slug} label={p.name} className="h-full w-full" />
+                      )}
+                    </div>
+                    <span className="font-medium">{p.name}</span>
+                  </div>
+                </td>
                 <td className="px-4 py-3 text-muted-foreground">{p.brand ?? "—"}</td>
                 <td className="px-4 py-3">{inr(p.base_price)}</td>
                 <td className="px-4 py-3">{p.is_active ? "Yes" : "No"}</td>

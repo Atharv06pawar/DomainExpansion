@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { inr, tileHue } from "@/lib/format";
 
@@ -45,6 +46,8 @@ export function ProductArtwork({
 }
 
 export function ProductTile({ product }: { product: TileProduct }) {
+  const [imgError, setImgError] = useState(false);
+
   return (
     <Link
       to="/product/$slug"
@@ -52,11 +55,12 @@ export function ProductTile({ product }: { product: TileProduct }) {
       className="group block focus:outline-none"
     >
       <div className="relative aspect-4/5 overflow-hidden rounded-lg border border-border">
-        {product.image_url ? (
+        {product.image_url && !imgError ? (
           <img
             src={product.image_url}
             alt={product.name}
             loading="lazy"
+            onError={() => setImgError(true)}
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (

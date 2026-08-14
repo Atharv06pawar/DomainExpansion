@@ -12,6 +12,7 @@ export type CartLine = {
   color: string | null;
   product_name: string;
   product_slug: string;
+  image_url?: string | null;
 };
 
 async function ensureCart(userId: string) {
@@ -38,7 +39,7 @@ export function useCart() {
       const { data, error } = await supabase
         .from("cart_items")
         .select(
-          "id, qty, variant_id, product_variants(price, stock, size, color, products(name, slug))",
+          "id, qty, variant_id, product_variants(price, stock, size, color, products(name, slug, image_url))",
         )
         .eq("cart_id", cartId)
         .order("created_at");
@@ -49,7 +50,7 @@ export function useCart() {
           stock: number;
           size: string | null;
           color: string | null;
-          products: { name: string; slug: string };
+          products: { name: string; slug: string; image_url: string | null };
         };
         return {
           id: row.id,
@@ -61,6 +62,7 @@ export function useCart() {
           color: v.color,
           product_name: v.products.name,
           product_slug: v.products.slug,
+          image_url: v.products.image_url ?? null,
         };
       });
     },

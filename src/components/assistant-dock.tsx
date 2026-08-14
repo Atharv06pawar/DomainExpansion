@@ -246,7 +246,7 @@ export function AssistantDock() {
         <div className="fixed bottom-24 right-6 z-50 flex h-[32rem] w-[min(24rem,calc(100vw-3rem))] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-2xl">
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <div>
-              <p className="text-sm">Kanda assistant</p>
+              <p className="text-sm">Domain Expansion assistant</p>
               <p className="text-xs text-muted-foreground">
                 {loadingHistory ? "Loading your conversation…" : "Reads live stock and your orders"}
               </p>

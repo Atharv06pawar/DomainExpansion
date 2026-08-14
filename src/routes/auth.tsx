@@ -9,10 +9,10 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Sign in — Kanda" },
-      { name: "description", content: "Sign in or create a Kanda account to shop and track orders." },
-      { property: "og:title", content: "Sign in — Kanda" },
-      { property: "og:description", content: "Access your Kanda cart, orders and assistant." },
+      { title: "Sign in — Domain Expansion" },
+      { name: "description", content: "Sign in or create a Domain Expansion account to shop and track orders." },
+      { property: "og:title", content: "Sign in — Domain Expansion" },
+      { property: "og:description", content: "Access your Domain Expansion cart, orders and assistant." },
     ],
   }),
   validateSearch: (search: Record<string, unknown>): { next?: string | undefined } =>

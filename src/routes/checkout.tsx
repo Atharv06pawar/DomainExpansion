@@ -9,13 +9,14 @@ import { inr } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ProductArtwork } from "@/components/product-tile";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
-      { title: "Checkout — Kanda" },
-      { name: "description", content: "Confirm your shipping address and place your Kanda order." },
-      { property: "og:title", content: "Checkout — Kanda" },
+      { title: "Checkout — Domain Expansion" },
+      { name: "description", content: "Confirm your shipping address and place your Domain Expansion order." },
+      { property: "og:title", content: "Checkout — Domain Expansion" },
       { property: "og:description", content: "Confirm shipping and place your order." },
     ],
   }),
@@ -154,12 +155,21 @@ function Checkout() {
         <h2 className="text-xs uppercase tracking-widest text-muted-foreground">Order summary</h2>
         <div className="mt-4 space-y-3">
           {(lines ?? []).map((l) => (
-            <div key={l.id} className="flex justify-between gap-4 text-sm">
-              <span className="min-w-0">
-                {l.product_name}
-                <span className="text-muted-foreground"> × {l.qty}</span>
-              </span>
-              <span className="shrink-0">{inr(l.price * l.qty)}</span>
+            <div key={l.id} className="flex items-center gap-3 text-sm">
+              <div className="h-10 w-10 shrink-0 overflow-hidden rounded border border-border bg-muted">
+                {l.image_url ? (
+                  <img src={l.image_url} alt={l.product_name} className="h-full w-full object-cover" />
+                ) : (
+                  <ProductArtwork seed={l.product_slug} label={l.product_name} className="h-full w-full" />
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-medium">{l.product_name}</p>
+                <p className="text-[11px] text-muted-foreground">
+                  {[l.size, l.color].filter(Boolean).join(" · ") || "Standard"} × {l.qty}
+                </p>
+              </div>
+              <span className="shrink-0 text-xs font-medium">{inr(l.price * l.qty)}</span>
             </div>
           ))}
         </div>

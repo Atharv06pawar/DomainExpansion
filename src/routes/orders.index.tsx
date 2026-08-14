@@ -7,10 +7,10 @@ import { inr, shortDate, STATUS_LABEL, STATUS_TONE } from "@/lib/format";
 export const Route = createFileRoute("/orders/")({
   head: () => ({
     meta: [
-      { title: "Your orders — Kanda" },
-      { name: "description", content: "Track the status of every Kanda order you've placed." },
-      { property: "og:title", content: "Your orders — Kanda" },
-      { property: "og:description", content: "Track your Kanda orders in real time." },
+      { title: "Your orders — Domain Expansion" },
+      { name: "description", content: "Track the status of every Domain Expansion order you've placed." },
+      { property: "og:title", content: "Your orders — Domain Expansion" },
+      { property: "og:description", content: "Track your Domain Expansion orders in real time." },
     ],
   }),
   component: Orders,

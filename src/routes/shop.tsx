@@ -20,13 +20,13 @@ type ShopSearch = {
 export const Route = createFileRoute("/shop")({
   head: () => ({
     meta: [
-      { title: "Shop the catalogue — Kanda" },
+      { title: "Shop the catalogue — Domain Expansion" },
       {
         name: "description",
         content:
-          "Search and filter Kanda's apparel, electronics and accessories with live stock levels.",
+          "Search and filter Domain Expansion's apparel, electronics and accessories with live stock levels.",
       },
-      { property: "og:title", content: "Shop the catalogue — Kanda" },
+      { property: "og:title", content: "Shop the catalogue — Domain Expansion" },
       { property: "og:description", content: "Live-stock catalogue across three categories." },
     ],
   }),

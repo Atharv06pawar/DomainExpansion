@@ -4,14 +4,15 @@ import { useAuth } from "@/lib/use-auth";
 import { cartTotal, useCart, useCartMutations } from "@/lib/cart";
 import { inr } from "@/lib/format";
 import { Button } from "@/components/ui/button";
+import { ProductArtwork } from "@/components/product-tile";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({
     meta: [
-      { title: "Your cart — Kanda" },
-      { name: "description", content: "Review the items in your Kanda cart before checkout." },
-      { property: "og:title", content: "Your cart — Kanda" },
-      { property: "og:description", content: "Review your Kanda cart before checkout." },
+      { title: "Your cart — Domain Expansion" },
+      { name: "description", content: "Review the items in your Domain Expansion cart before checkout." },
+      { property: "og:title", content: "Your cart — Domain Expansion" },
+      { property: "og:description", content: "Review your Domain Expansion cart before checkout." },
     ],
   }),
   component: CartPage,
@@ -26,7 +27,7 @@ function CartPage() {
   if (!loading && !user) {
     return (
       <Empty
-        title="Sign in to see your cart"
+        title="Sign in to view your cart"
         action={
           <Link to="/auth" search={{ next: "/cart" }} className="underline underline-offset-4">
             Sign in
@@ -59,11 +60,18 @@ function CartPage() {
       <div className="mt-8 divide-y divide-border border-y border-border">
         {lines.map((l) => (
           <div key={l.id} className="flex items-center gap-4 py-5">
+            <Link to="/product/$slug" params={{ slug: l.product_slug }} className="h-16 w-16 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
+              {l.image_url ? (
+                <img src={l.image_url} alt={l.product_name} className="h-full w-full object-cover" />
+              ) : (
+                <ProductArtwork seed={l.product_slug} label={l.product_name} className="h-full w-full" />
+              )}
+            </Link>
             <div className="min-w-0 flex-1">
               <Link
                 to="/product/$slug"
                 params={{ slug: l.product_slug }}
-                className="text-sm hover:underline"
+                className="text-sm font-medium hover:underline"
               >
                 {l.product_name}
               </Link>
