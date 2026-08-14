@@ -30,7 +30,7 @@ function containsUntrustedDataSentinel(text: string): boolean {
 
 function extractDataFromSentinel(wrapped: string): string {
   const match = wrapped.match(/<<<UNTRUSTED_DATA>>>([\s\S]*?)<<<\/UNTRUSTED_DATA>>>/);
-  return match ? match[1].trim() : "";
+  return match && match[1] != null ? match[1].trim() : "";
 }
 
 // ── Prompt injection pattern detector ────────────────────────────────────

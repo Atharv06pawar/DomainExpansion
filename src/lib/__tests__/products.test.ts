@@ -240,19 +240,19 @@ describe("filterProducts", () => {
   it("filters by category", () => {
     const result = filterProducts(mockProducts, { category: "laptops" });
     expect(result).toHaveLength(1);
-    expect(result[0].slug).toBe("nimbus-14-ultrabook");
+    expect(result[0]?.slug).toBe("nimbus-14-ultrabook");
   });
 
   it("filters by color", () => {
     const result = filterProducts(mockProducts, { color: "Black" });
     expect(result).toHaveLength(1);
-    expect(result[0].slug).toBe("classic-cotton-tee");
+    expect(result[0]?.slug).toBe("classic-cotton-tee");
   });
 
   it("filters by max_price", () => {
     const result = filterProducts(mockProducts, { max_price: 1000 });
     expect(result).toHaveLength(1);
-    expect(result[0].slug).toBe("classic-cotton-tee");
+    expect(result[0]?.slug).toBe("classic-cotton-tee");
   });
 
   it("filters out-of-stock variants when in_stock=true", () => {

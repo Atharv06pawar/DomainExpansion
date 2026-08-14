@@ -14,7 +14,7 @@ import { describe, it, expect } from "vitest";
 function extractBearerToken(header: string | null | undefined): string | null {
   if (!header) return null;
   const match = header.match(/^Bearer\s+(.+)$/i);
-  return match ? match[1].trim() : null;
+  return match && match[1] != null ? match[1].trim() : null;
 }
 
 // ── Helper: basic JWT structure validator ─────────────────────────────────
